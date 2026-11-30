@@ -1,6 +1,7 @@
 /* Progressi di esempio, usati solo nell'anteprima per mostrare le schermate piene. */
 import { CURR, Q, QI, SUBJ } from "./data";
 import { blank, IV, type Entry, type State } from "./leitner";
+import { computeReadiness } from "./analytics/readinessScore";
 
 export function demoState(t: number): State {
   let seed = 7;
@@ -36,7 +37,12 @@ export function demoState(t: number): State {
     const esito = ids.map((_, n) => (n < c ? 0 : n < c + w ? 1 + Math.floor(rnd() * 2) : -1)).sort(() => rnd() - 0.5);
     const per = SUBJ.map(() => [0, 0, 0]);
     ids.forEach((id, n) => per[QI.get(id)!.s][esito[n] === 0 ? 0 : esito[n] === -1 ? 2 : 1]++);
-    S.sims.push({ d: t - 21 + k * 3 - (k === 7 ? 1 : 0), c, w, o: 50 - c - w, sc: 2 * c - w, per, q: ids.map((id, n): [number, number] => [id, esito[n]]) });
+    const m = k === 2 ? 75 : Math.round((58 + rnd() * 14) * 10) / 10;
+    S.sims.push({ d: t - 21 + k * 3 - (k === 7 ? 1 : 0), c, w, o: 50 - c - w, sc: 2 * c - w, per, q: ids.map((id, n): [number, number] => [id, esito[n]]), m, ...(k === 2 ? { tmo: 1 as const } : {}) });
   });
+  /* storico di esempio del Readiness Score, in salita fino al valore di oggi */
+  const oggi = computeReadiness(S, t).score ?? 60;
+  S.rd = {};
+  for (let i = 30; i >= 0; i--) if (i % 2 === 0 || i < 4) S.rd[t - i] = Math.round(oggi - i * 0.55 + Math.sin(i) * 1.5);
   return S;
 }

@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import { BookOpen } from "lucide-react";
+import { BookOpen, CircleUserRound } from "lucide-react";
 import { today } from "../core/dates";
 import { makePlan } from "../core/plan";
 import { useS } from "../store/store";
+import { useCloud } from "../store/cloud";
 import { Bolla } from "../ui/Bolla";
 import { cx } from "../ui/cx";
 import { TemaCiclo, TemaSwitch } from "../ui/TemaSwitch";
@@ -16,6 +17,7 @@ export function Shell({ tab, go, children }: { tab: Tab; go: (t: Tab) => void; c
   const S = useS();
   const plan = makePlan(S.cfg.exam, S.cfg.since);
   const left = plan ? plan.exam - today() : null;
+  const C = useCloud();
 
   return (
     <div className="lg:grid lg:min-h-dvh lg:grid-cols-[236px_minmax(0,1fr)]">
@@ -44,7 +46,26 @@ export function Shell({ tab, go, children }: { tab: Tab; go: (t: Tab) => void; c
         <div className="mt-auto flex flex-col gap-3">
           {left !== null && <div className="tnum text-[13px] font-semibold">{giorni(left)}</div>}
           <TemaSwitch />
-          <div className="text-[12px] leading-snug text-mut">Progressi salvati in questo browser</div>
+          {C.enabled ? (
+            <button
+              onClick={() => go("account")}
+              aria-current={tab === "account" ? "page" : undefined}
+              className={cx(
+                "flex items-center gap-2.5 rounded-tasto border px-2.5 py-2 text-left transition-colors",
+                tab === "account" ? "border-blu bg-foglio" : "border-riga bg-transparent hover:border-mut",
+              )}
+            >
+              <CircleUserRound size={20} strokeWidth={1.75} className={C.user ? "flex-none text-blu" : "flex-none text-mut"} aria-hidden="true" />
+              <span className="min-w-0">
+                <span className="block truncate text-[13px] font-semibold text-ink">{C.user ? C.user.name || C.user.email : "Accedi o registrati"}</span>
+                <span className="block truncate text-[12px] text-mut">
+                  {!C.user ? "Salva i progressi online" : C.status === "errore" ? "Salvataggio non riuscito" : C.status === "sincronizzo" ? "Salvataggio in corso…" : "Salvati nel tuo account"}
+                </span>
+              </span>
+            </button>
+          ) : (
+            <div className="text-[12px] leading-snug text-mut">Progressi salvati in questo browser</div>
+          )}
         </div>
       </aside>
 
@@ -56,6 +77,17 @@ export function Shell({ tab, go, children }: { tab: Tab; go: (t: Tab) => void; c
         </div>
         <div className="flex items-center">
           <TemaCiclo />
+          {C.enabled && (
+            <button
+              onClick={() => go("account")}
+              aria-label={C.user ? "Il tuo account" : "Accedi o registrati"}
+              aria-current={tab === "account" ? "page" : undefined}
+              className={cx("relative grid h-10 w-10 place-items-center rounded-tasto border-0 bg-transparent", tab === "account" || C.user ? "text-blu" : "text-mut hover:text-ink")}
+            >
+              <CircleUserRound size={19} strokeWidth={1.75} />
+              {C.user && C.status === "errore" && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-ko" aria-hidden="true" />}
+            </button>
+          )}
           <button
             onClick={() => go("metodo")}
             aria-label="Metodo"
@@ -70,8 +102,8 @@ export function Shell({ tab, go, children }: { tab: Tab; go: (t: Tab) => void; c
       <main className="mx-auto w-full max-w-[1080px] px-4 pb-28 pt-5 sm:px-6 lg:px-10 lg:pb-16 lg:pt-8">{children}</main>
 
       {/* Telefono: barra in basso */}
-      <nav aria-label="Sezioni" className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-riga bg-foglio pb-[env(safe-area-inset-bottom)] lg:hidden">
-        {TABS.filter((t) => t.k !== "metodo").map(({ k, l, I }) => (
+      <nav aria-label="Sezioni" className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-6 border-t border-riga bg-foglio pb-[env(safe-area-inset-bottom)] lg:hidden">
+        {TABS.filter((t) => t.k !== "metodo").map(({ k, l, short, I }) => (
           <button
             key={k}
             onClick={() => go(k)}
@@ -82,7 +114,7 @@ export function Shell({ tab, go, children }: { tab: Tab; go: (t: Tab) => void; c
             )}
           >
             <I size={20} strokeWidth={tab === k ? 2.1 : 1.75} />
-            <span className="max-w-full truncate px-0.5">{l}</span>
+            <span className="max-w-full truncate px-0.5">{short ?? l}</span>
           </button>
         ))}
       </nav>

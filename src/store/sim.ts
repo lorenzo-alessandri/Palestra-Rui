@@ -3,13 +3,14 @@
 import { useSyncExternalStore } from "react";
 import { CAN, Q, QI, SUBJ } from "../core/data";
 import { today } from "../core/dates";
+import { EXAM, examScore } from "../core/exam";
 import { record } from "../core/leitner";
 import { shuffle } from "./session";
 import { store } from "./store";
 
 const LSSIM = "palestra-rui-sim";
-export const N_SIM = 50;
-export const SOGLIA = 60;
+export const N_SIM = EXAM.n;
+export const SOGLIA = EXAM.pass;
 
 export interface SimRes {
   c: number;
@@ -91,7 +92,7 @@ export const simStore = {
       ),
       ans: {},
       start: Date.now(),
-      dur: 75 * 60e3,
+      dur: EXAM.minutes * 60e3,
       cur: 0,
       done: false,
     };
@@ -117,7 +118,8 @@ export const simStore = {
     sim.cur = i;
     emit();
   },
-  submit() {
+  /* scaduto = consegnata dal cronometro allo scadere del tempo */
+  submit(scaduto = false) {
     if (!sim || sim.done) return;
     const s = sim;
     let c = 0;
@@ -143,16 +145,16 @@ export const simStore = {
           record(S, id, false, t);
         }
       });
-      const pts = c - w / 2;
-      const sc = Math.round(Math.max(0, pts) * 2 * 10) / 10;
+      const sc = examScore(c, w);
+      const usati = Math.min(s.dur, Date.now() - s.start) / 60e3;
       const det = s.ids.map((id): [number, number] => {
         const q = QI.get(id)!;
         const a = s.ans[id];
         return [id, a === undefined ? -1 : a === q.ok ? 0 : q.w.indexOf(a) + 1];
       });
       s.done = true;
-      s.res = { c, w, o, sc, per, mins: Math.round(Math.min(s.dur, Date.now() - s.start) / 60e3) };
-      S.sims.push({ d: t, c, w, o, sc, per, q: det });
+      s.res = { c, w, o, sc, per, mins: Math.round(usati) };
+      S.sims.push({ d: t, c, w, o, sc, per, q: det, m: Math.round(usati * 10) / 10, ...(scaduto ? { tmo: 1 as const } : {}) });
     });
     emit();
   },

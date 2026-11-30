@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react";
 import { today } from "../core/dates";
 import { demoState } from "../core/demo";
 import { blank, canonP, type State } from "../core/leitner";
+import { computeReadiness } from "../core/analytics/readinessScore";
 
 const LS = "palestra-rui-v1";
 const LS_TEMA = "palestra-rui-tema";
@@ -34,6 +35,17 @@ if (__ANTEPRIMA__ && !Object.keys(S.p).length) {
   demo = true;
 }
 
+/* Readiness Score del giorno: l'unico dato derivato salvato, perché non si può ricostruire dopo.
+   Ne teniamo al massimo un anno. */
+function snapshotReadiness(s: State) {
+  const t = today();
+  const r = computeReadiness(s, t);
+  if (r.score === null) return;
+  s.rd = { ...(s.rd || {}), [t]: r.score };
+  const k = Object.keys(s.rd);
+  if (k.length > 366) k.map(Number).sort((a, b) => a - b).slice(0, k.length - 366).forEach((d) => delete s.rd![d]);
+}
+
 export const store = {
   get: () => S,
   isDemo: () => demo,
@@ -44,6 +56,7 @@ export const store = {
   /* Applica una modifica allo stato, salva e avvisa le schermate */
   update(fn: (s: State) => void) {
     fn(S);
+    snapshotReadiness(S);
     S = { ...S, t: Date.now() };
     if (!demo) {
       try {

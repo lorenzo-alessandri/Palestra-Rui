@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { isTab, type Tab } from "./shell/nav";
 import { Shell } from "./shell/Shell";
+import { Account } from "./views/Account";
 import { Database } from "./views/Database";
 import { Errori } from "./views/Errori";
+import { ExamIntelligence } from "./views/ExamIntelligence";
 import { Metodo } from "./views/Metodo";
 import { Oggi } from "./views/Oggi";
 import { StudioFermo, StudioSessione } from "./views/Studio";
@@ -48,9 +50,11 @@ export default function App() {
       {tab === "oggi" && <Oggi go={go} onStart={start} />}
       {tab === "studio" && <StudioFermo go={go} onStart={start} />}
       {tab === "simulazione" && <SimulazioneFerma go={go} />}
+      {tab === "intelligence" && <ExamIntelligence go={go} />}
       {tab === "errori" && <Errori go={go} />}
       {tab === "database" && <Database go={go} />}
       {tab === "metodo" && <Metodo />}
+      {tab === "account" && <Account go={go} />}
     </Shell>
   );
 }

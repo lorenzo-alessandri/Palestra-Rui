@@ -11,6 +11,10 @@ export interface SimRec {
   sc: number;
   per: number[][];
   q?: [number, number][];
+  /* minuti usati (dal novembre 2026; assente nelle simulazioni precedenti) */
+  m?: number;
+  /* 1 se consegnata dal cronometro allo scadere */
+  tmo?: 1;
 }
 export interface State {
   v: 1;
@@ -20,6 +24,8 @@ export interface State {
   log: Record<string, [number, number]>;
   intro: Record<string, number>;
   cfg: { exam?: number; since?: number };
+  /* Readiness Score di fine giornata (dato derivato: lo storico per carta non permette di ricostruirlo) */
+  rd?: Record<string, number>;
 }
 
 export const IV = [0, 1, 3, 7, 14, 30];
@@ -79,6 +85,14 @@ export function mergeInto(S: State, o: Partial<State>): boolean {
     }
   });
   S.sims.sort((a, b) => a.d - b.d);
+  for (const [d, v] of Object.entries(o.rd || {})) {
+    if (typeof v !== "number") continue;
+    S.rd = S.rd || {};
+    if (S.rd[d] == null) {
+      S.rd[d] = v;
+      ch = true;
+    }
+  }
   if (o.cfg && o.cfg.exam != null && S.cfg.exam == null) {
     S.cfg = { ...o.cfg };
     ch = true;

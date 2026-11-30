@@ -5,6 +5,7 @@ import { exportName, importInto, parseImport } from "../core/io";
 import { blank, seenCount } from "../core/leitner";
 import { NOTRE, NUMRE } from "../core/testo";
 import { store, useS } from "../store/store";
+import { useCloud } from "../store/cloud";
 import { Button } from "../ui/Button";
 import { Foglio } from "../ui/Foglio";
 import { TemaSwitch } from "../ui/TemaSwitch";
@@ -226,6 +227,7 @@ export function Metodo() {
 /* Dati salvati: esporta, importa, azzera */
 function Dati() {
   const S = useS();
+  const C = useCloud();
   const file = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState("");
   const [testo, setTesto] = useState("");
@@ -269,8 +271,12 @@ function Dati() {
   return (
     <Foglio title="Dati salvati">
       <p className="m-0 max-w-[68ch] text-[15px] text-mut">
-        I progressi restano nel browser di questo dispositivo: apri sempre la palestra con lo stesso browser. Per portarli su un altro dispositivo, o per
-        tenerne una copia, esporta da una parte e importa dall'altra. L'importazione unisce i dati e per ogni domanda tiene la storia più lunga.
+        {C.user
+          ? "I progressi sono salvati nel tuo account e in questo browser. Puoi comunque esportarne una copia."
+          : "I progressi restano nel browser di questo dispositivo: apri sempre la palestra con lo stesso browser."}{" "}
+        {C.enabled && !C.user && "Con un account (facoltativo, dal riquadro Account) li ritrovi su ogni dispositivo. "}
+        Per portarli altrove senza account, o per tenerne una copia, esporta da una parte e importa dall'altra. L'importazione unisce i dati e per ogni
+        domanda tiene la storia più lunga.
       </p>
       <div className="mt-4 flex flex-wrap gap-2.5">
         <Button variant="primary" onClick={esporta}>
@@ -313,7 +319,10 @@ function Dati() {
       <div className="mt-5 border-t border-riga pt-4">
         {conferma ? (
           <div role="alertdialog" aria-label="Conferma azzeramento" className="flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-tasto bg-amb-soft px-4 py-3 text-amb">
-            <span className="font-semibold">Cancelli livelli, errori e simulazioni. Non si torna indietro.</span>
+            <span className="font-semibold">
+              Cancelli livelli, errori e simulazioni{C.user ? ", anche nel tuo account. Se la palestra è aperta su un altro dispositivo, esci prima da lì" : ""}. Non si
+              torna indietro.
+            </span>
             <span className="flex gap-2">
               <Button
                 variant="danger"

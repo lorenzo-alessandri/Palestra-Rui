@@ -5,3 +5,6 @@ dist-single/
 .DS_Store
 .vercel/
 .netlify/
+.env
+.env.local
+.env.*.local

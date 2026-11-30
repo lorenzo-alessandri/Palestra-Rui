@@ -1,0 +1,8 @@
+<!-- Modello per Authentication → Emails → «Magic Link» e anche «Confirm signup».
+     Oggetto consigliato: Il tuo accesso a Palestra RUI -->
+<h2>Accedi a Palestra RUI</h2>
+<p>Tocca il pulsante per entrare. Il link vale un'ora e funziona una volta sola.</p>
+<p><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:12px 18px;background:#1f3fbf;color:#ffffff;border-radius:8px;text-decoration:none;font-weight:600">Entra in Palestra RUI</a></p>
+<p>Se apri l'email su un altro dispositivo, scrivi invece questo codice nella pagina Account:</p>
+<p style="font-size:24px;letter-spacing:4px;font-weight:600">{{ .Token }}</p>
+<p style="color:#5b6875;font-size:13px">Non hai chiesto tu l'accesso? Ignora questa email: senza il link o il codice nessuno può entrare.</p>

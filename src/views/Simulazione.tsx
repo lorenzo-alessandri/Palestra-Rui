@@ -241,13 +241,13 @@ export function SimulazioneInCorso({ sim }: { sim: Sim }) {
     const h = setInterval(() => {
       const s = simStore.get().sim;
       if (!s || s.done) return;
-      if (simLeft(s) <= 0) simStore.submit();
+      if (simLeft(s) <= 0) simStore.submit(true);
       else tick((n) => n + 1);
     }, 1000);
     return () => clearInterval(h);
   }, []);
   useEffect(() => {
-    if (left <= 0) simStore.submit();
+    if (left <= 0) simStore.submit(true);
   });
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
