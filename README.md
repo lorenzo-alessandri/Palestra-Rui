@@ -13,6 +13,7 @@ Web app gratuita per allenarsi alla prova di idoneità IVASS per intermediari as
 - **Studio con ripetizione dilazionata** (Leitner a 5 livelli): ripassi, domande nuove e sessioni miste; i ripassi in scadenza vengono prima delle nuove.
 - **Simulazione d'esame**: 50 quesiti in 75 minuti, punteggio ufficiale (+1 corretta, 0 non data, −0,5 errata; idoneità a 60/100), con revisione completa e archivio delle prove.
 - **Errori, Database e Metodo**: allenamento sugli errori, ricerca nel database con filtri, metodo di studio.
+- **RUI Exam Intelligence**: Readiness Score (0–100) da sei indicatori, probabilità stimata di superare una simulazione con un modello bayesiano e 10.000 prove virtuali Monte Carlo (con intervallo di incertezza), mappa delle conoscenze per materia, piano di studio ordinato per priorità e andamento nel tempo. Tutto calcolato nel browser; la probabilità compare solo con dati sufficienti (5 simulazioni, 200 risposte, 70% delle materie esercitate).
 - **Data d'esame facoltativa**: con la data compaiono conto alla rovescia e fasi di studio.
 - Progressi salvati solo nel browser (`localStorage`), con esportazione e importazione in `.json`. Tema chiaro, scuro o automatico; funziona da computer e da telefono.
 
@@ -49,12 +50,21 @@ npm run build:single   # un unico file HTML in dist-single/ (anteprima con dati 
 
 Ogni modifica sul branch `main` viene compilata e pubblicata su GitHub Pages da `.github/workflows/deploy.yml`.
 
+## Test
+
+```bash
+npm test
+```
+
+I test coprono le regole d'esame, il Readiness Score, il modello bayesiano, il Monte Carlo (con seme fisso), l'importazione dei vecchi file e i profili tipici di utente.
+
 ## Struttura
 
 ```
 src/
   data/    domande e legami tra domande (doppioni e gemelle)
-  core/    logica pura: date, fasi, Leitner, ricerca, import/export
+  core/    logica pura: date, fasi, Leitner, ricerca, import/export, regole d'esame
+  core/analytics/  RUI Exam Intelligence: readiness, modello bayesiano, Monte Carlo, piano di studio
   store/   stato dell'app, sessione di studio, simulazione
   ui/      componenti grafici
   views/   le sei schermate
