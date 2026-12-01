@@ -1,8 +1,8 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { num } from "../core/dates";
 import { seenCount } from "../core/leitner";
 import type { Tab } from "../shell/nav";
-import { cloud, CONTATTO_PRIVACY, esci, redirectTo, useCloud } from "../store/cloud";
+import { cloud, CONTATTO_PRIVACY, esci, gestore, redirectTo, useCloud } from "../store/cloud";
 import { useS } from "../store/store";
 import { Button } from "../ui/Button";
 import { Foglio } from "../ui/Foglio";
@@ -30,6 +30,16 @@ export function Account({ go }: { go: (t: Tab) => void }) {
   const [err, setErr] = useState("");
   const [confermaElimina, setConfermaElimina] = useState(false);
   const [msg, setMsg] = useState("");
+  const [admin, setAdmin] = useState(false);
+  const uid = C.user?.id;
+  useEffect(() => {
+    let vivo = true;
+    if (uid) void gestore.isAdmin().then((a) => vivo && setAdmin(a));
+    else setAdmin(false);
+    return () => {
+      vivo = false;
+    };
+  }, [uid]);
 
   if (!C.enabled)
     return (
@@ -87,6 +97,11 @@ export function Account({ go }: { go: (t: Tab) => void }) {
           </p>
           <div className="mt-4 flex flex-wrap gap-2.5">
             <Button onClick={() => void cloud.syncNow()}>Sincronizza ora</Button>
+            {admin && (
+              <Button variant="primary" onClick={() => go("statistiche")}>
+                Statistiche del sito
+              </Button>
+            )}
             <Button
               variant="ghost"
               onClick={async () => {

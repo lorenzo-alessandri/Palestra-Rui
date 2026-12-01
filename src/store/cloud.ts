@@ -11,7 +11,17 @@ const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 export const CONTATTO_PRIVACY = (import.meta.env.VITE_CONTATTO_PRIVACY as string | undefined) || null;
 
 const attivo = !__ANTEPRIMA__ && !!URL && !!KEY;
-export const cloud = createCloud(attivo ? supabaseBackend(URL!, KEY!) : null, store);
+const backend = attivo ? supabaseBackend(URL!, KEY!) : null;
+export const cloud = createCloud(backend, store);
+
+/* Statistiche del sito: il database risponde solo agli indirizzi nella tabella «gestori» */
+export const gestore = {
+  isAdmin: async () => (backend?.isAdmin ? backend.isAdmin() : false),
+  stats: async () => {
+    if (!backend?.stats) throw new Error("account non attivo");
+    return backend.stats();
+  },
+};
 
 /* Indirizzo a cui tornare dopo il login: la pagina dell'app, senza la parte dopo # */
 export const redirectTo = () => location.origin + location.pathname;

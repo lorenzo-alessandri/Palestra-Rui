@@ -79,3 +79,12 @@ VITE_CONTATTO_PRIVACY=tuo@indirizzo.it
 - **Piano Free**: i progetti senza attività per una settimana vengono messi in pausa; si riattivano dal pannello di Supabase. Con utenti attivi non succede.
 - **Privacy**: l'informativa è nella pagina Account. Indica un contatto (`CONTATTO_PRIVACY`) e rileggila prima di aprire la palestra al pubblico; non è una consulenza legale.
 - **Azzera tutti i progressi** con l'account aperto azzera anche i dati online; se la palestra è aperta su un altro dispositivo, conviene uscire prima da lì, altrimenti al primo salvataggio quel dispositivo li rimanda.
+
+## Statistiche del sito e sveglia del database
+
+Esegui una volta `docs/supabase/gestore.sql` nel SQL Editor di Supabase. Crea:
+
+- la tabella `gestori`: gli indirizzi che vedono la pagina **Statistiche del sito** (pulsante nella pagina Account, indirizzo `#statistiche`). Per aggiungerne uno: `insert into public.gestori (email) values ('nome@esempio.it') on conflict do nothing;`
+- la funzione `statistiche_gestore`, che restituisce solo numeri aggregati e risponde solo ai gestori;
+- la funzione `sveglia`, chiamata ogni tre giorni da `.github/workflows/sveglia.yml` perché il progetto gratuito non vada in pausa. GitHub sospende le azioni programmate dopo 60 giorni senza modifiche al repository: in quel caso riattivala da *Actions › Sveglia Supabase*.
+

@@ -53,5 +53,14 @@ export function supabaseBackend(url: string, key: string): Backend {
     async deleteAccount() {
       ok(await sb.rpc("elimina_account"));
     },
+    async isAdmin() {
+      const r = await sb.rpc("sono_gestore");
+      return !r.error && r.data === true;
+    },
+    async stats() {
+      const r = await sb.rpc("statistiche_gestore");
+      ok(r);
+      return r.data;
+    },
   };
 }

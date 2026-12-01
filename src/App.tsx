@@ -7,6 +7,7 @@ import { Errori } from "./views/Errori";
 import { ExamIntelligence } from "./views/ExamIntelligence";
 import { Metodo } from "./views/Metodo";
 import { Oggi } from "./views/Oggi";
+import { Statistiche } from "./views/Statistiche";
 import { StudioFermo, StudioSessione } from "./views/Studio";
 import { session, useSession, type Mode } from "./store/session";
 import { useSim } from "./store/sim";
@@ -55,6 +56,7 @@ export default function App() {
       {tab === "database" && <Database go={go} />}
       {tab === "metodo" && <Metodo />}
       {tab === "account" && <Account go={go} />}
+      {tab === "statistiche" && <Statistiche go={go} />}
     </Shell>
   );
 }

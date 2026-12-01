@@ -206,6 +206,7 @@ describe("dati online e messaggi", () => {
   it("traduce gli errori più comuni", () => {
     expect(erroreItaliano(new Error("Email address not authorized"))).toContain("non è ancora configurato");
     expect(erroreItaliano(new Error("email rate limit exceeded"))).toContain("Troppe richieste");
+    expect(erroreItaliano(new Error("Error sending magic link email"))).toContain("Accedi con Google");
     expect(erroreItaliano("boh")).toContain("Riprova");
   });
 });

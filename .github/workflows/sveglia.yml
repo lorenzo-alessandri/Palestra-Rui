@@ -1,0 +1,24 @@
+name: Sveglia Supabase
+
+# Sul piano gratuito Supabase mette in pausa i progetti senza attività per una settimana.
+# Ogni tre giorni questa azione chiama la funzione «sveglia» (non legge né scrive dati).
+on:
+  schedule:
+    - cron: "17 6 */3 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sveglia:
+    runs-on: ubuntu-latest
+    if: vars.SUPABASE_URL != ''
+    steps:
+      - name: Chiama Supabase
+        env:
+          URL: ${{ vars.SUPABASE_URL }}
+          KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: |
+          curl --fail-with-body -sS -X POST "$URL/rest/v1/rpc/sveglia" \
+            -H "apikey: $KEY" -H "Authorization: Bearer $KEY" \
+            -H "Content-Type: application/json" -d '{}'

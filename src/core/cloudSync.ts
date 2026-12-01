@@ -24,6 +24,9 @@ export interface Backend {
   load(userId: string): Promise<unknown | null>;
   save(userId: string, stato: State): Promise<void>;
   deleteAccount(): Promise<void>;
+  /* solo per il gestore del sito (facoltativi nel backend finto dei test) */
+  isAdmin?(): Promise<boolean>;
+  stats?(): Promise<unknown>;
 }
 
 export interface StoreLike {
@@ -56,6 +59,9 @@ export function validRemote(x: unknown): Partial<State> | null {
 export function erroreItaliano(e: unknown): string {
   const m = String((e as { message?: string })?.message ?? e ?? "").toLowerCase();
   if (m.includes("not authorized")) return "L'invio delle email non è ancora configurato su questo sito. Usa l'accesso con Google oppure riprova più tardi.";
+  /* il servizio di invio (SMTP) ha rifiutato l'email: limite giornaliero raggiunto o servizio non disponibile */
+  if (m.includes("error sending") || m.includes("smtp"))
+    return "L'email non è partita: il servizio di invio ha raggiunto il limite di oggi o non risponde. Accedi con Google, oppure riprova più tardi. I progressi restano su questo dispositivo.";
   if (m.includes("rate limit") || m.includes("too many") || m.includes("security purposes"))
     return "Troppe richieste in poco tempo. Aspetta un minuto e riprova.";
   if (m.includes("invalid") && m.includes("email")) return "Questo indirizzo email non sembra valido.";
