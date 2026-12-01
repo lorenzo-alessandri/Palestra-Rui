@@ -8,3 +8,4 @@ dist-single/
 .env
 .env.local
 .env.*.local
+*.tsbuildinfo
