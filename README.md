@@ -4,7 +4,7 @@ Web app gratuita per allenarsi alla prova di idoneità IVASS per intermediari as
 
 ![Schermata Oggi](docs/screenshot.png)
 
-**Demo:** https://lorenzo-alessandri.github.io/Palestra-Rui/
+**Sito:** https://palestra-rui.netlify.app/ (copia identica su https://lorenzo-alessandri.github.io/Palestra-Rui/)
 
 ## Cosa fa
 
@@ -15,7 +15,8 @@ Web app gratuita per allenarsi alla prova di idoneità IVASS per intermediari as
 - **Errori, Database e Metodo**: allenamento sugli errori, ricerca nel database con filtri, metodo di studio.
 - **RUI Exam Intelligence**: Readiness Score (0–100) da sei indicatori, probabilità stimata di superare una simulazione con un modello bayesiano e 10.000 prove virtuali Monte Carlo (con intervallo di incertezza), mappa delle conoscenze per materia, piano di studio ordinato per priorità e andamento nel tempo. Tutto calcolato nel browser; la probabilità compare solo con dati sufficienti (5 simulazioni, 200 risposte, 70% delle materie esercitate).
 - **Data d'esame facoltativa**: con la data compaiono conto alla rovescia e fasi di studio.
-- Progressi salvati solo nel browser (`localStorage`), con esportazione e importazione in `.json`. Tema chiaro, scuro o automatico; funziona da computer e da telefono.
+- Progressi salvati nel browser (`localStorage`), con esportazione e importazione in `.json`. **Account facoltativo** (accesso con Google o con link via email) per ritrovare i progressi su altri dispositivi; senza account l'app funziona lo stesso.
+- Tema chiaro, scuro o automatico; funziona da computer e da telefono.
 
 ## Come l'ho costruita
 
@@ -23,12 +24,12 @@ Ho usato Palestra RUI per preparare la mia prova IVASS. Il codice è stato scrit
 
 - **Requisiti**: ho definito cosa doveva fare l'app e le regole d'esame da rispettare (50 domande, punteggio ufficiale, soglia di idoneità).
 - **Analisi dei dati**: durante lo studio è emerso che domande già viste tornavano come nuove. Il controllo ha mostrato 131 gruppi di domande identiche nel database ufficiale; ho deciso di unirli e di collegare invece, senza unirle, le 358 domande "gemelle". L'estrazione dal PDF IVASS è stata verificata con due programmi di lettura diversi.
-- **Decisioni di prodotto**: progressi salvati solo nel browser (nessun account, nessun dato raccolto), data d'esame scelta dall'utente per valere in ogni sessione, uso solo didattico come richiede la licenza IVASS.
+- **Decisioni di prodotto**: progressi salvati nel browser e account solo facoltativo (chi non accede non lascia dati), data d'esame scelta dall'utente per valere in ogni sessione, uso solo didattico come richiede la licenza IVASS.
 - **Test**: ho provato l'app a ogni passaggio e chiesto correzioni, per esempio la sostituzione di una mappa con 1.607 caselle, poco leggibile, con barre di avanzamento per materia.
 
 ## Tecnologie
 
-React, TypeScript, Tailwind CSS, Vite. Nessun backend: è un sito statico.
+React, TypeScript, Tailwind CSS, Vite. È un sito statico; per l'account facoltativo usa Supabase (autenticazione e database, server nell'Unione europea) con invio delle email tramite Brevo.
 
 ## Avvio in locale
 
@@ -48,7 +49,21 @@ npm run build          # sito statico in dist/
 npm run build:single   # un unico file HTML in dist-single/ (anteprima con dati di esempio)
 ```
 
-Ogni modifica sul branch `main` viene compilata e pubblicata su GitHub Pages da `.github/workflows/deploy.yml`.
+Ogni modifica sul branch `main` viene pubblicata in automatico, dopo che i test sono passati:
+
+- **Netlify** (sito principale), configurato da `netlify.toml`;
+- **GitHub Pages**, tramite `.github/workflows/deploy.yml`.
+
+`vercel.json` è pronto per un'eventuale pubblicazione su Vercel.
+
+Per attivare l'account servono due variabili d'ambiente nel servizio di hosting (su GitHub Pages: *Settings › Secrets and variables › Actions › Variables*, con i nomi `SUPABASE_URL` e `SUPABASE_ANON_KEY`):
+
+```
+VITE_SUPABASE_URL=https://<progetto>.supabase.co
+VITE_SUPABASE_ANON_KEY=<chiave pubblica sb_publishable_…>
+```
+
+Senza queste variabili il sito funziona solo con i progressi nel browser. Ogni nuovo indirizzo del sito va aggiunto anche in Supabase (*Authentication › URL Configuration*). La configurazione completa è in [`docs/ACCOUNT.md`](docs/ACCOUNT.md).
 
 ## Test
 
